@@ -1,0 +1,45 @@
+# Generated tables and fresh-pipeline demo folders
+/outputs/
+lichess_demo_*/
+
+# Python environments, bytecode, and notebook checkpoints
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Generated exploratory and intermediate figures
+before_crop.png
+before_clock_difference_pct_initial.png
+after_crop.png
+after_clock_difference_pct_initial.png
+missing_values_before.png
+clock_before_sec.png
+initial_time.png
+player_rating.png
+rating_difference.png
+eda_distributions.png
+ms3_*.png
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Keep the report figure and source in Git
+!heldout_calibration.png
+
+# Local OS metadata
+.DS_Store
+Thumbs.db
+missing_values_after.png
