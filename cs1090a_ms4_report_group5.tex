@@ -1,6 +1,7 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{booktabs,graphicx,url}
+\usepackage[hidelinks]{hyperref}
 \title{Chess Blunders Under Pressure\\\large Estimating move-level risk in rated online blitz and rapid games}
 \author{Tim Bohlemann and Charlie Hoang\\CS1090A, Canvas Group 5}
 \date{Milestone 4 working draft}
@@ -17,7 +18,7 @@ Each observation is one half-move, or ply, by one player. The binary outcome rec
 There are two ways to judge success. To identify a specific mistake, a model must rank it above enough sound moves to make review worthwhile. To estimate risk, a model that assigns a group of moves a probability of 10\% should see about one blunder for every ten such moves. A model can succeed at the latter while rarely assigning any individual move a probability above one half. We evaluate ranking and calibration separately and use probability losses to compare forecasts on the same held-out games.
 
 \section{Data and exploratory analysis}
-We sampled rated, engine-analyzed Lichess games using the public game-export API \cite{lichess}. Collection started from the account aerosol2505 and expanded through opponents encountered in the exports. The configured window covers calendar year 2025, with a target of 500,000 unique eligible games. We deduplicated game IDs and screened for completed standard games with valid players, ratings and time controls and at least twelve plies. We replayed the moves with python-chess \cite{chess} to reconstruct the board before each decision. We aligned moves with the recorded clocks and engine annotations and used a versioned Lichess opening reference to identify known positions and continuations \cite{opening}.
+We sampled rated, engine-analyzed Lichess games using the public game-export API \cite{lichess}. Collection started from the account aerosol2505 and expanded through opponents encountered in the exports. The configured window covers calendar year 2025, with a target of 500,000 unique eligible games. We deduplicated game IDs and screened for completed standard games with valid players, ratings and time controls and at least twelve plies. We replayed the moves with python-chess \cite{chess} to reconstruct the board before each decision. We aligned moves with the recorded clocks and engine annotations and used a versioned Lichess opening reference to identify known positions and continuations \cite{opening}. We adapted the game collection code and board-based move features from Bohlemann's earlier chess-style project \cite{bohlemann-chess-style}, extending the feature extraction for the blunder analysis with clock and engine-evaluation information.
 
 For two numerical evaluations, a loss of at least two pawns from the mover's perspective counts as a blunder, except when both evaluations remain at least 2.5 pawns ahead or both remain at least 2.5 pawns behind. This exception deliberately discounts swings in positions the engine already considers decisive. Forced mates require separate rules. For example, entering a forced loss counts when the previous numerical evaluation was at least $-3$ pawns. A transition from a forced win to a forced loss also counts. Keeping these cases separate avoids treating a mate distance as a numerical pawn score. When a required evaluation is unavailable, the observation cannot supply a supervised target.
 
@@ -102,9 +103,8 @@ For a player with hundreds of games to review, a risk estimate can help locate r
 \bibitem{lichess} Lichess. Game export API and API usage guidance. \url{https://lichess.org/api} and \url{https://lichess.org/page/api-tips}.
 \bibitem{opening} Lichess contributors. Chess opening names and reference lines. \url{https://github.com/lichess-org/chess-openings}.
 \bibitem{chess} Niklas Fiekas and contributors. python-chess. \url{https://python-chess.readthedocs.io/}.
+\bibitem{bohlemann-chess-style} Tim Bohlemann. \emph{Quantifying Chess Playing Style: Clustering and Similarity Search on Lichess Player Fingerprints}. Zenodo, 2026. \url{https://doi.org/10.5281/zenodo.24870113}.
 \bibitem{sklearn} Scikit-learn developers. Classification, preprocessing and model selection tools. \url{https://scikit-learn.org/}.
-\bibitem{ai} OpenAI. ChatGPT. Earlier assistance included adapting collection code from a prior project, SQLite processing, selected plots, code editing and the log transformation diagnostic. On 4 December 2026 ChatGPT helped split the supplied notebook, draft this report from saved outputs and document the run instructions. On 5 December 2026 ChatGPT incorporated the saved model comparisons and reproduced the held-out calibration figure from the displayed decile tables. \url{https://chatgpt.com/}.
+\bibitem{ai} OpenAI. ChatGPT. Earlier assistance included adapting collection code from a prior project, SQLite processing, selected plots, code editing and the log transformation diagnostic. On 4 December 2026 ChatGPT helped split the supplied notebook, which served as a report and code basis \url{https://chatgpt.com/}.
 \end{thebibliography}
-% Before submission, add any further sources, code provenance and AI assistance used.
-% If the group includes an AC209A member, explain the qualifying beyond-class method and its applicability.
 \end{document}

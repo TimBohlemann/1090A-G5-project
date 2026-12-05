@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "start": "2025-01-01",
+  "end": "2026-01-01",
+  "perfType": "blitz,rapid",
+  "max": 1000,
+  "rated": true,
+  "analysed": true,
+  "clocks": true,
+  "evals": true,
+  "moves": true,
+  "pgnInJson": true,
+  "opening": true
+}

@@ -305,7 +305,7 @@ def collect_games():
         part = FULL_DATA_PATH.with_name(FULL_DATA_PATH.name + ".part")
         try:
             with gzip.open(part, "wt", encoding="utf-8") as file:
-                for (record) in db.execute("SELECT raw_json FROM games ORDER BY id"):
+                for (record,) in db.execute("SELECT raw_json FROM games ORDER BY id"):
                     file.write(record + "\n")
             part.replace(FULL_DATA_PATH)
         finally:
@@ -458,7 +458,7 @@ def index_games(db, paths, issues, stats):
                 issues.write(json.dumps({"file": str(path), "line": lineno, "error": error}) + "\n")
                 continue
             if isinstance(game, dict) and isinstance(game.get("id"), str):
-                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (game["id"])).rowcount == 0:
+                if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (game["id"],)).rowcount == 0:
                     stats["duplicate_game_ids"] += 1
                     continue
             reason = basic_rejection(game)
@@ -838,9 +838,15 @@ def prepare_opening_book(directory, offline=False, ref="master"):
     # Resolve once, then use that SHA for ALL five files; never mix changing master files.
     with requests.Session() as session:
         session.headers.update({"User-Agent": "UnderPressureDataPreparation/1.1"})
-        response = session.get(f"https://api.github.com/repos/lichess-org/chess-openings/commits/{ref}", timeout=(30, 90))
-        response.raise_for_status()
-        commit = response.json().get("sha", "")
+        if re.fullmatch(r"[a-f0-9]{40}", ref):
+            commit = ref
+        else:
+            response = session.get(
+                f"https://api.github.com/repos/lichess-org/chess-openings/commits/{ref}",
+                timeout=(30, 90),
+            )
+            response.raise_for_status()
+            commit = response.json().get("sha", "")
         if not re.fullmatch(r"[a-f0-9]{40}", commit):
             raise ValueError("GitHub did not supply a valid opening-reference commit.")
         hashes = {}
@@ -1086,7 +1092,7 @@ def derive_dataset(project_root, input_path=None, output_path=None, report_path=
             atomic_json(report, summary)
             raise ValueError("No games survived cleanup. See the summary and issues log; existing Parquet outputs were not changed.")
         if max_games:
-            db.execute("DELETE FROM games WHERE id NOT IN (SELECT id FROM games ORDER BY id LIMIT ?)", (max_games))
+            db.execute("DELETE FROM games WHERE id NOT IN (SELECT id FROM games ORDER BY id LIMIT ?)", (max_games),)
             db.commit()
         print(f"Deriving {db.execute('SELECT COUNT(*) FROM games').fetchone()[0]:,} cleaned games.", flush=True)
         summary["missing_values"] = write_dataset(db, output, players_path, stats, run_id)
