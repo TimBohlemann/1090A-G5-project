@@ -8,7 +8,7 @@
 \begin{document}
 \maketitle
 \section{Background and motivation}
-A chess player reviewing a blitz game can usually find the move where the engine evaluation collapsed. A harder question is whether the circumstances leading up to that move were unusually risky. A player may have had only seconds left, faced several plausible replies, or already spent much of the game defending. An engine can tell the player how much the chosen move cost. The decision we want to support is where a player or coach should spend limited review time. Reviewing a sequence played under repeated time pressure can be informative even when the player happened to find good moves throughout.
+An engine evaluation shows how much a chess move cost. We ask whether time pressure and board context can identify decisions worth reviewing, including difficult positions where the player found a good move. A sequence of such positions can show how a player handles sustained pressure.
 
 We study blitz and rapid together because the clock means different things across formats. Five seconds left in a rapid game may follow a long think in a difficult position. The same reading in blitz may be routine. The board matters as well. A player in check has fewer legal options, while a quiet middlegame can offer many reasonable-looking mistakes. We therefore ask what the clock adds in the context of the position, the players' ratings and the history of the game.
 
@@ -35,7 +35,7 @@ The MS3 baseline is regularized logistic regression. Its 31 predictors describe 
 
 We compared ten values of the inverse regularization strength $C$ between 0.001 and 300, ranking candidates by mean cross-validation average precision and breaking ties with log loss. The winning L2 configuration used $C=0.3$. A second grid compared L1 and L2 at $C$ values of 0.00001, 0.0001, 0.001, 0.01, 0.1 and 0.3. The displayed out-of-fold calibration comparisons use L1 at 0.1 and L2 at 0.3. Those two plots are selected views of a larger experiment. We retained L2 at 0.3 as the MS3 benchmark and refitted it on the full development set.
 
-We tested two tree-based challengers using scikit-learn \cite{sklearn}. A random forest averages predictions from trees trained on subsamples. We fixed the forest at 50 trees with a 15\% sample per tree and compared depths 8 and 16 and minimum leaf sizes 50 and 200. Grouped validation log loss favored depth 16 and leaf size 50 (0.162858). Histogram gradient boosting adds trees sequentially, allowing each stage to correct earlier prediction errors. With 100 iterations and early stopping disabled, we compared learning rates 0.05 and 0.10 and leaf limits 15 and 31. The lowest validation log loss (0.159992) came from 0.05 and 31 leaves.
+We tuned two tree-based challengers using scikit-learn \cite{sklearn}. The random forest used 50 trees and sampled 15\% of the training rows per tree. We tested depths 8 and 16 and minimum leaf sizes 50 and 200. Depth 16 and leaf size 50 gave the lowest grouped validation log loss (0.162858). For histogram gradient boosting, we fixed 100 iterations, disabled early stopping and tested learning rates 0.05 and 0.10 and leaf limits 15 and 31. The lowest validation log loss (0.159992) came from 0.05 and 31 leaves.
 
 For each family we then added ten played-move features, including elapsed time, the clock after the decision, the piece moved, capture and check indicators, and departure from the opening reference. Both settings used the hyperparameters chosen on the pre-move inputs. Logistic regression and the forest trained on the full development set. Boosting used the tuning subset because its dense feature matrix required more memory, and scored the common test set in batches of 100,000. Within-family comparisons therefore hold the training sample fixed. Between-family comparisons reflect the training budgets as well as the estimators.
 
@@ -55,7 +55,7 @@ Hist. boosting & Played & .158207 & .040162 & .141555 & .364\\\bottomrule
 \caption{Saved predictions on the same 5,726,091 held-out moves. Lower log loss and Brier score indicate better probability forecasts. Higher average precision indicates better ranking. Expected calibration error (ECE) averages the absolute difference between predicted and observed rates in ten equal-count risk groups, weighted by group size and expressed in percentage points.}\label{tab:scores}
 \end{table}
 
-With pre-move inputs, the random forest reduced log loss by 3.81\% and improved average precision by 3.05 percentage points relative to the logistic baseline. Boosting reduced log loss by 5.06\% and improved average precision by 3.39 points. Pre-move boosting also had the lowest decile calibration error, at 0.261 percentage points. The forest had the largest error, at 0.873 points.
+With pre-move inputs, both tree models improved log loss and average precision over the logistic baseline. Boosting also had the lowest calibration error, while the forest had the highest.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{lrrrr}\toprule
@@ -67,7 +67,7 @@ Hist. boosting & 1.40 & .0003 & +1.63 & $+0.103$\\\bottomrule
 \caption{Changes when each model adds played-move inputs. Log loss reductions are relative to the corresponding pre-move model. Brier reductions are absolute and shown to the precision of the notebook comparison. AP denotes average precision. Positive ECE change indicates a larger calibration error.}\label{tab:played-gains}
 \end{table}
 
-Played-move inputs improved ranking and reduced log loss for all three model families (Table~\ref{tab:played-gains}). Boosting gained the most average precision, from 0.1253 to 0.1416. Its decile calibration error rose from 0.261 to 0.364 percentage points, so the ranking gain came with a larger average discrepancy between forecast and observed rates across deciles.
+Played-move inputs improved ranking and reduced log loss for all three model families (Table~\ref{tab:played-gains}). Boosting gained the most average precision, while its decile calibration error increased.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{heldout_calibration.png}
@@ -88,9 +88,9 @@ Hist. boosting & Played move & 14.03 & 15.24 & +1.21 & 34.36\\
 \caption{Reviewing the 572,609 highest-risk held-out moves for each model, or about 10\% of the test set. The observed blunder rate is precision within that review list. Blunders found is the share of all held-out blunders captured, or recall. The gap is observed minus predicted and is shown at the precision of the saved calibration tables.}\label{tab:review}
 \end{table}
 
-A fixed review budget makes the ranking differences concrete. Reviewing the highest-risk 10\% with the pre-move logistic baseline captured 24.3\% of held-out blunders. Pre-move forest and boosting captured about 31\% and 32\%, respectively (Table~\ref{tab:review}). Played-move boosting captured 34.4\%, with 15.24\% precision among the reviewed moves. Each model's review list can contain a different set of moves.
+At the same 10\% review budget, both pre-move tree models caught more blunders than the logistic baseline. Played-move boosting caught the most overall (Table~\ref{tab:review}). The comparison uses equally sized review lists, whose moves can differ by model.
 
-Figure~\ref{fig:heldout-calibration} shows where probability forecasts depart from observed rates. The random forest underestimated risk in the highest decile by 3.26 points with pre-move inputs and 3.49 points with played-move inputs. In that same decile, the boosting gaps were 0.82 and 1.21 points, respectively. These differences matter when a coach interprets the probability attached to a flagged move. At a 0.50 threshold, all six variants had about 95.56\% accuracy, close to the accuracy of always predicting a sound move in this sample.
+The random forest understated risk most in the highest decile (Figure~\ref{fig:heldout-calibration}), where a coach would review the flagged moves. Boosting also understated risk in that decile, even with its stronger overall pre-move calibration. At a 0.50 threshold, all six variants had about 95.56\% accuracy, close to always predicting a sound move at this prevalence.
 
 \section{Conclusions and discussion}
 Across these held-out games, clock, rating and position features distinguish groups with different blunder rates. Tree-based models improved ranking, and seeing the chosen move increased the share of blunders found at a fixed review budget in every family. The calibration gaps show that better review lists can coexist with probabilities that understate risk among the moves selected. The data support retrospective comparisons more directly than a live forecast. In particular, the recorded opening family comes from the game export and can describe an opening established later. On the second move by each player, the notebook also fills missing pace history from the following own move's history, which can include time spent on the current decision. A prospective evaluation needs an opening label based on the board so far and a past-only rule for unavailable pace. Historical evaluation shares would also require access to prior engine analysis at prediction time.
@@ -99,12 +99,26 @@ The opponent-network sample and the restriction to analyzed games limit transfer
 
 \section{Broader impact}
 For a player with hundreds of games to review, a risk estimate can help locate recurring decisions under time pressure. A coach could review high-risk moves the player handled well alongside actual mistakes. Showing both helps distinguish a difficult decision from a poor outcome. An aggregate risk estimate offers little basis for judging an individual player's effort, competence or fair play. Used for such judgments, it could penalize players whose time controls or playing styles are underrepresented in the sample.
+\section*{AI assistance}
+We used ChatGPT to help adapt the Lichess scraper, develop SQLite deduplication
+and indexing, revise exploratory plots, and test a log transformation. The
+notebooks describe these contributions beside the relevant code. Portions of the
+report derive from the 4 December draft, the 5 December revision with calibration
+results, and the 6 December prose edits \cite{ai-report-draft,ai-report-revision,ai-report-edit}.
 \begin{thebibliography}{9}
 \bibitem{lichess} Lichess. Game export API and API usage guidance. \url{https://lichess.org/api} and \url{https://lichess.org/page/api-tips}.
 \bibitem{opening} Lichess contributors. Chess opening names and reference lines. \url{https://github.com/lichess-org/chess-openings}.
 \bibitem{chess} Niklas Fiekas and contributors. python-chess. \url{https://python-chess.readthedocs.io/}.
 \bibitem{bohlemann-chess-style} Tim Bohlemann. \emph{Quantifying Chess Playing Style: Clustering and Similarity Search on Lichess Player Fingerprints}. Zenodo, 2026. \url{https://doi.org/10.5281/zenodo.24870113}.
 \bibitem{sklearn} Scikit-learn developers. Classification, preprocessing and model selection tools. \url{https://scikit-learn.org/}.
-\bibitem{ai} OpenAI. ChatGPT. Earlier assistance included adapting collection code from a prior project, SQLite processing, selected plots, code editing and the log transformation diagnostic. On 4 December 2026 ChatGPT helped split the supplied notebook, which served as a report and code basis \url{https://chatgpt.com/}.
+\bibitem{ai-report-draft}
+``Initial LaTeX Report Adapted from the MS4 Analysis Notebook.''
+\emph{ChatGPT}, OpenAI, 4 Dec. 2026, \url{https://chatgpt.com/}.
+\bibitem{ai-report-revision}
+``LaTeX Report Revision Incorporating the Held-Out Calibration Results.''
+\emph{ChatGPT}, OpenAI, 5 Dec. 2026, \url{https://chatgpt.com/}.
+\bibitem{ai-report-edit}
+``Prose Edits to the MS4 LaTeX Report.''
+\emph{ChatGPT}, OpenAI, 6 Dec. 2026, \url{https://chatgpt.com/}.
 \end{thebibliography}
 \end{document}
