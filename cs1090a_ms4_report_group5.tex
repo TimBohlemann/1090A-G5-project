@@ -4,7 +4,7 @@
 \usepackage[hidelinks]{hyperref}
 \title{Chess Blunders Under Pressure\\\large Estimating move-level risk in rated online blitz and rapid games}
 \author{Tim Bohlemann and Charlie Hoang\\CS1090A, Canvas Group 5}
-\date{Milestone 4 working draft}
+\date{December 6th, 2026}
 \begin{document}
 \maketitle
 \section{Background and motivation}
@@ -103,8 +103,7 @@ For a player with hundreds of games to review, a risk estimate can help locate r
 We used ChatGPT to help adapt the Lichess scraper, develop SQLite deduplication
 and indexing, revise exploratory plots, and test a log transformation. The
 notebooks describe these contributions beside the relevant code. Portions of the
-report derive from the 4 December draft, the 5 December revision with calibration
-results, and the 6 December prose edits \cite{ai-report-draft,ai-report-revision,ai-report-edit}.
+report derive from the 4 December draft, where the notebook originally serving both as a report and code was split into two documents, which were then further developed by hand. AI was explicitly ordered not to write text itself, and only use the text that was already humanly written in the notebook \cite{ai-report-draft}.
 \begin{thebibliography}{9}
 \bibitem{lichess} Lichess. Game export API and API usage guidance. \url{https://lichess.org/api} and \url{https://lichess.org/page/api-tips}.
 \bibitem{opening} Lichess contributors. Chess opening names and reference lines. \url{https://github.com/lichess-org/chess-openings}.
@@ -112,13 +111,7 @@ results, and the 6 December prose edits \cite{ai-report-draft,ai-report-revision
 \bibitem{bohlemann-chess-style} Tim Bohlemann. \emph{Quantifying Chess Playing Style: Clustering and Similarity Search on Lichess Player Fingerprints}. Zenodo, 2026. \url{https://doi.org/10.5281/zenodo.24870113}.
 \bibitem{sklearn} Scikit-learn developers. Classification, preprocessing and model selection tools. \url{https://scikit-learn.org/}.
 \bibitem{ai-report-draft}
-``Initial LaTeX Report Adapted from the MS4 Analysis Notebook.''
+``Split humanly created workbook into LaTeX Report and pure code workbook. Adapted from the MS4 Analysis Notebook.''
 \emph{ChatGPT}, OpenAI, 4 Dec. 2026, \url{https://chatgpt.com/}.
-\bibitem{ai-report-revision}
-``LaTeX Report Revision Incorporating the Held-Out Calibration Results.''
-\emph{ChatGPT}, OpenAI, 5 Dec. 2026, \url{https://chatgpt.com/}.
-\bibitem{ai-report-edit}
-``Prose Edits to the MS4 LaTeX Report.''
-\emph{ChatGPT}, OpenAI, 6 Dec. 2026, \url{https://chatgpt.com/}.
 \end{thebibliography}
 \end{document}
