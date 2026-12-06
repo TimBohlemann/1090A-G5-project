@@ -1,0 +1,12 @@
+# Install in the notebook's Python environment with: python -m pip install -r requirements.txt
+ipython
+jinja2
+jupyter
+matplotlib
+numpy
+pandas>=2.0
+pyarrow
+python-chess
+requests
+scikit-learn>=1.8,<1.9
+seaborn>=0.12
