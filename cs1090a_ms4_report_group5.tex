@@ -85,7 +85,7 @@ Random forest & Played move & 11.15 & 14.64 & +3.49 & 33.00\\
 Hist. boosting & Played move & 14.03 & 15.24 & +1.21 & 34.36\\
 \bottomrule
 \end{tabular}
-\caption{Reviewing the 572,609 highest-risk held-out moves for each model, or about 10\% of the test set. The observed blunder rate is precision within that review list. Blunders found is the share of all held-out blunders captured, or recall. The gap is observed minus predicted and is shown at the precision of the saved calibration tables.}\label{tab:review}
+\caption{Reviewing the 572,609 highest-risk held-out moves for each model, or about 10\% of the test set. The observed blunder rate is precision within that review list. Blunders found is the share of all held-out blunders captured, or recall. The gap is observed minus predicted and is shown at the precision of the saved calibration tables. The probability threshold is determined separately for each model by selecting its highest-scoring 10\% of held-out moves. Top-decile recall is a supplementary measure. Table~\ref{tab:scores} gives the main comparison of ranking and probability estimates.}\label{tab:review}
 \end{table}
 
 Among each model's highest-risk 10\% of held-out moves, both pre-move tree models captured more blunders than the logistic baseline. Boosting with played-move inputs captured the largest share overall, at 34.36\% of all held-out blunders (Table~\ref{tab:review}). The groups are the same size, but their moves can differ by model.
