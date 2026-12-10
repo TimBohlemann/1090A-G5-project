@@ -37,9 +37,15 @@ ms3_*.png
 *.synctex.gz
 
 # Keep the report figure and source in Git
-!heldout_calibration.png
+# !heldout_calibration.png
 
 # Local OS metadata
 .DS_Store
 Thumbs.db
 missing_values_after.png
+
+#Needed to remove report from code submission
+
+*.pdf
+*.tex
+*.pgn
